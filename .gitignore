@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Build / empaquetado desktop
+build_pyinstaller/
+dist/
+descargas/
+*.spec.bak
+
+# Datos locales / guardados
+saves/
+datos/
+ajustes.json
+savegame.json
+error.log
+
+# Buildozer / Android
+.buildozer/
+bin/
+.ci/
+
+# IDE / OS
+.vscode/
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp

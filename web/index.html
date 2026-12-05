@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Salón de la Fama · Operación: Rescaten al Femboy</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <div class="fondo"></div>
+
+  <header class="cabecera">
+    <div class="marca">
+      <span class="ojo">◆</span>
+      <div>
+        <h1>SALÓN DE LA FAMA</h1>
+        <p>OPERACIÓN: RESCATEN AL FEMBOY</p>
+      </div>
+    </div>
+    <div class="estado-servidor" id="estadoServidor">
+      <span class="punto"></span> Conectando con el servidor local…
+    </div>
+  </header>
+
+  <main class="contenido">
+    <section class="resumen" aria-label="Resumen global">
+      <article class="tarjeta-resumen">
+        <span class="resumen-etiqueta">JUGADORES</span>
+        <strong id="statJugadores">—</strong>
+      </article>
+      <article class="tarjeta-resumen">
+        <span class="resumen-etiqueta">PARTIDAS</span>
+        <strong id="statPartidas">—</strong>
+      </article>
+      <article class="tarjeta-resumen">
+        <span class="resumen-etiqueta">VICTORIAS</span>
+        <strong id="statVictorias">—</strong>
+      </article>
+      <article class="tarjeta-resumen">
+        <span class="resumen-etiqueta">PESADILLAS</span>
+        <strong id="statPesadillas">—</strong>
+      </article>
+      <article class="tarjeta-resumen">
+        <span class="resumen-etiqueta">ORO ACUMULADO</span>
+        <strong id="statOro">—</strong>
+      </article>
+      <article class="tarjeta-resumen">
+        <span class="resumen-etiqueta">MEJOR PUNTAJE</span>
+        <strong id="statMejor">—</strong>
+      </article>
+    </section>
+
+    <section class="descargas-grid" aria-label="Descargas y actualizaciones">
+      <article class="panel descarga">
+        <div class="panel-cabecera">
+          <div>
+            <h2>Descargar juego</h2>
+            <p>Ejecutable para Windows. Descomprime el ZIP y abre la aplicación.</p>
+          </div>
+          <span class="insignia" id="versionActual">v—</span>
+        </div>
+
+        <div class="descarga-cuerpo">
+          <div class="descarga-datos">
+            <p class="descarga-notas" id="versionNotas">
+              Cargando información de la versión…
+            </p>
+            <dl class="descarga-meta">
+              <div>
+                <dt>Versión</dt>
+                <dd id="metaVersion">—</dd>
+              </div>
+              <div>
+                <dt>Publicada</dt>
+                <dd id="metaFecha">—</dd>
+              </div>
+              <div>
+                <dt>Tamaño</dt>
+                <dd id="metaTamano">—</dd>
+              </div>
+              <div>
+                <dt>Canal</dt>
+                <dd id="metaCanal">—</dd>
+              </div>
+            </dl>
+            <p class="descarga-hash">
+              SHA-256 <code id="metaHash">—</code>
+            </p>
+          </div>
+
+          <div class="descarga-acciones">
+            <a class="boton principal boton-descarga" id="botonDescarga"
+               href="#" aria-disabled="true">Preparando descarga…</a>
+            <p class="descarga-ayuda" id="ayudaDescarga">
+              También puedes actualizar desde el juego: menú principal →
+              <strong>Actualizaciones</strong>. El juego comprueba la versión,
+              descarga el paquete y se reinicia solo.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <section class="panel historial" aria-label="Historial de versiones">
+        <div class="panel-cabecera compacta">
+          <div>
+            <h2>Actualizaciones</h2>
+            <p>Versiones publicadas en este servidor.</p>
+          </div>
+        </div>
+        <ol class="lista-versiones" id="listaVersiones">
+          <li class="cargando">Cargando versiones…</li>
+        </ol>
+      </section>
+    </section>
+
+    <div class="columnas">
+      <section class="panel ranking" aria-label="Rankings">
+        <div class="panel-cabecera">
+          <div>
+            <h2>Rankings globales</h2>
+            <p>Resultados enviados desde el juego.</p>
+          </div>
+          <span class="insignia" id="insigniaRanking">PUNTAJE</span>
+        </div>
+
+        <nav class="pestanas" id="pestanasRanking" aria-label="Tipos de ranking">
+          <button class="pestana activa" data-tipo="puntaje">Puntaje</button>
+          <button class="pestana" data-tipo="oro">Oro</button>
+          <button class="pestana" data-tipo="enemigos">Enemigos</button>
+          <button class="pestana" data-tipo="victorias">Victorias</button>
+          <button class="pestana" data-tipo="pesadillas">Pesadillas</button>
+          <button class="pestana" data-tipo="mazmorra">Mazmorras</button>
+          <button class="pestana" data-tipo="nivel">Nivel</button>
+          <button class="pestana" data-tipo="tiempo">Tiempo</button>
+        </nav>
+
+        <div class="tabla-contenedor">
+          <table class="tabla">
+            <thead id="tablaCabecera"></thead>
+            <tbody id="tablaCuerpo">
+              <tr><td class="vacio" colspan="7">Cargando records…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="nota-tabla" id="notaRanking"></p>
+      </section>
+
+      <aside class="lateral">
+        <section class="panel cuenta" aria-label="Cuenta">
+          <div class="panel-cabecera compacta">
+            <div>
+              <h2>Mi cuenta</h2>
+              <p id="cuentaSubtitulo">Inicia sesión para ver tu perfil.</p>
+            </div>
+          </div>
+
+          <div id="zonaInvitado">
+            <div class="pestanas pequeñas" id="pestanasCuenta">
+              <button class="pestana activa" data-vista="login">Iniciar sesión</button>
+              <button class="pestana" data-vista="registro">Crear cuenta</button>
+            </div>
+
+            <form id="formCuenta" autocomplete="on" novalidate>
+              <label class="campo">
+                <span>Correo electrónico</span>
+                <input type="email" id="campoEmail" name="email"
+                       placeholder="jugador@correo.com" maxlength="160" required>
+              </label>
+              <label class="campo">
+                <span>Contraseña</span>
+                <input type="password" id="campoPassword" name="password"
+                       placeholder="Mínimo 6 caracteres" maxlength="128" required>
+              </label>
+              <label class="campo" id="campoNombreContenedor" hidden>
+                <span>Nombre visible <em>(opcional)</em></span>
+                <input type="text" id="campoNombre" name="nombre"
+                       placeholder="Tu nombre en los rankings" maxlength="24">
+              </label>
+              <button class="boton principal" type="submit" id="botonCuenta">
+                Entrar
+              </button>
+            </form>
+
+            <p class="aviso" id="avisoCuenta">
+              Para entrar en la web, la cuenta debe haberse creado o activado
+              iniciando sesión una vez desde el juego.
+            </p>
+          </div>
+
+          <div id="zonaPerfil" hidden>
+            <div class="perfil-cabecera">
+              <div class="avatar" id="perfilAvatar">?</div>
+              <div>
+                <h3 id="perfilNombre">Jugador</h3>
+                <p id="perfilEmail">correo@ejemplo.com</p>
+                <span class="insignia verde" id="perfilEstado">VERIFICADA</span>
+              </div>
+            </div>
+            <div class="perfil-stats">
+              <div><span>Partidas</span><strong id="perfilPartidas">0</strong></div>
+              <div><span>Mejor puntaje</span><strong id="perfilMejor">0</strong></div>
+              <div><span>Oro total</span><strong id="perfilOro">0</strong></div>
+              <div><span>Enemigos</span><strong id="perfilEnemigos">0</strong></div>
+              <div><span>Mazmorra máx.</span><strong id="perfilMazmorra">0</strong></div>
+              <div><span>Nivel máx.</span><strong id="perfilNivel">0</strong></div>
+              <div><span>Victorias</span><strong id="perfilVictorias">0</strong></div>
+              <div><span>Pesadillas</span><strong id="perfilPesadillas">0</strong></div>
+            </div>
+            <h4>Últimas partidas</h4>
+            <ul class="lista-partidas" id="perfilPartidasLista"></ul>
+            <button class="boton secundario" type="button" id="botonSalir">
+              Cerrar sesión
+            </button>
+          </div>
+        </section>
+
+        <section class="panel recientes" aria-label="Últimas partidas">
+          <div class="panel-cabecera compacta">
+            <div>
+              <h2>Actividad reciente</h2>
+              <p>Lo último que llegó al servidor.</p>
+            </div>
+          </div>
+          <ul class="lista-partidas" id="listaRecientes">
+            <li class="cargando">Cargando…</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <p>
+      Servidor local: <code>python servidor.py</code> ·
+      Descargas y actualizaciones: <code>/api/version</code> y <code>/descargas/</code>.
+    </p>
+    <p class="pie-nota">
+      El juego se actualiza desde el menú principal → Actualizaciones. Si acabas
+      de terminar una partida, recarga la página para verla.
+    </p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
