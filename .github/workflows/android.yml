@@ -38,6 +38,9 @@ jobs:
           pip install "buildozer==1.5.0" "Cython<3.0" virtualenv
 
       - name: Build debug APK
+        env:
+          # CMake 4.x elimina compatibilidad con proyectos antiguos (jpeg, etc.)
+          CMAKE_POLICY_VERSION_MINIMUM: "3.5"
         run: |
           buildozer -v android debug
 
