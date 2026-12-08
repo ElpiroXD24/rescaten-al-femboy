@@ -285,6 +285,12 @@ body {
   box-shadow: none;
 }
 
+.descarga-android {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+
 .boton-descarga.deshabilitado:hover {
   transform: none;
   filter: grayscale(0.4);

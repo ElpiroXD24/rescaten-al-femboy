@@ -346,6 +346,35 @@ async function cargarVersion() {
         "Ejecuta <code>python compilar.py</code> para generarlo.";
     }
 
+    const android = manifiesto.android || null;
+    const botonA = $("botonDescargaAndroid");
+    if (botonA) {
+      if (android && android.url) {
+        botonA.href = android.url;
+        if (android.nombre) botonA.download = android.nombre;
+        botonA.textContent = `DESCARGAR APK v${android.version || versionPublicada}`;
+        botonA.removeAttribute("aria-disabled");
+        botonA.classList.remove("deshabilitado");
+        $("androidVersion").textContent = `v${android.version || versionPublicada}`;
+        $("androidTamano").textContent = formatearBytes(android.tam);
+        $("androidNombre").textContent = android.nombre || "-";
+        $("ayudaAndroid").innerHTML =
+          "Descarga el APK, &aacute;brelo en tu tel&eacute;fono y permite " +
+          "<strong>Instalar apps desconocidas</strong> si Android lo pide.";
+      } else {
+        botonA.href = "#";
+        botonA.removeAttribute("download");
+        botonA.textContent = "APK NO DISPONIBLE A?N";
+        botonA.setAttribute("aria-disabled", "true");
+        botonA.classList.add("deshabilitado");
+        $("androidVersion").textContent = "-";
+        $("androidTamano").textContent = "-";
+        $("androidNombre").textContent = "-";
+        $("ayudaAndroid").textContent =
+          "El APK todav\u00eda no est\u00e1 publicado en este servidor.";
+      }
+    }
+
     renderHistorial(datos.historial || [], versionPublicada);
   } catch (error) {
     $("versionActual").textContent = "v—";
@@ -364,6 +393,19 @@ async function cargarVersion() {
     boton.classList.add("deshabilitado");
     $("ayudaDescarga").textContent =
       "No se pudo conectar con el servidor de versiones.";
+    const botonA = $("botonDescargaAndroid");
+    if (botonA) {
+      botonA.href = "#";
+      botonA.removeAttribute("download");
+      botonA.textContent = "APK NO DISPONIBLE";
+      botonA.setAttribute("aria-disabled", "true");
+      botonA.classList.add("deshabilitado");
+      const av=$("androidVersion"), at=$("androidTamano"), an=$("androidNombre"), aa=$("ayudaAndroid");
+      if (av) av.textContent = "-";
+      if (at) at.textContent = "-";
+      if (an) an.textContent = "-";
+      if (aa) aa.textContent = "No se pudo conectar con el servidor de versiones.";
+    }
     renderHistorial([], "");
   }
 }

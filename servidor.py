@@ -140,6 +140,14 @@ def _info_version():
         if not paquete.get("url") and nombre:
             paquete["url"] = f"/descargas/{nombre}"
         manifiesto["paquete"] = paquete
+    android = manifiesto.get("android")
+    if isinstance(android, dict):
+        android = dict(android)
+        nombre = os.path.basename(str(android.get("nombre") or ""))
+        android["nombre"] = nombre
+        if not android.get("url") and nombre:
+            android["url"] = f"/descargas/{nombre}"
+        manifiesto["android"] = android
     historial = _leer_json_archivo(HISTORIAL_PATH, [])
     if not isinstance(historial, list):
         historial = []
