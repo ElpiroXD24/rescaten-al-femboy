@@ -14,7 +14,7 @@ source.exclude_patterns = *.spec,*.bat,*.exe,*.zip,*.log,*.md,savegame.json,ajus
 version = 2.0.0
 
 # Dependencias (pygame usa SDL2; la receta local parchea el bug de SIMD)
-# Fijamos Python 3.10 por compatibilidad con pygame 2.1.0 (p4a v2024.01.21).
+# Python 3.10 fijado para compatibilidad estable con p4a v2024.01.21.
 requirements = python3==3.10.13,hostpython3==3.10.13,pygame,jpeg,png
 
 # Pantalla

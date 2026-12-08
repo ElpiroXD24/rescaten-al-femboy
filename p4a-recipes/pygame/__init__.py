@@ -13,7 +13,8 @@ class Pygame2Recipe(CompiledComponentsPythonRecipe):
         not part of the build. It's usable, but not complete.
     """
 
-    version = '2.1.0'
+    # 2.5.2: compatible con Python 3.10/3.11 y trae los fuentes simd.
+    version = '2.5.2'
     url = 'https://github.com/pygame/pygame/archive/{version}.tar.gz'
 
     site_packages_name = 'pygame'
