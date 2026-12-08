@@ -351,16 +351,29 @@ async function cargarVersion() {
     if (botonA) {
       if (android && android.url) {
         botonA.href = android.url;
-        if (android.nombre) botonA.download = android.nombre;
-        botonA.textContent = `DESCARGAR APK v${android.version || versionPublicada}`;
+        const esExterno = /^https?:\/\//i.test(android.url);
+        if (esExterno) {
+          botonA.target = "_blank";
+          botonA.rel = "noopener noreferrer";
+          botonA.removeAttribute("download");
+          botonA.textContent = `DESCARGAR APK (GitHub) v${android.version || versionPublicada}`;
+          $("ayudaAndroid").innerHTML =
+            "Te llevar&aacute; a GitHub para descargar el APK. " +
+            "Si el repo es privado, debes iniciar sesi&oacute;n en GitHub.";
+        } else {
+          botonA.removeAttribute("target");
+          botonA.removeAttribute("rel");
+          if (android.nombre) botonA.download = android.nombre;
+          botonA.textContent = `DESCARGAR APK v${android.version || versionPublicada}`;
+          $("ayudaAndroid").innerHTML =
+            "Descarga el APK, &aacute;brelo en tu tel&eacute;fono y permite " +
+            "<strong>Instalar apps desconocidas</strong> si Android lo pide.";
+        }
         botonA.removeAttribute("aria-disabled");
         botonA.classList.remove("deshabilitado");
         $("androidVersion").textContent = `v${android.version || versionPublicada}`;
         $("androidTamano").textContent = formatearBytes(android.tam);
         $("androidNombre").textContent = android.nombre || "-";
-        $("ayudaAndroid").innerHTML =
-          "Descarga el APK, &aacute;brelo en tu tel&eacute;fono y permite " +
-          "<strong>Instalar apps desconocidas</strong> si Android lo pide.";
       } else {
         botonA.href = "#";
         botonA.removeAttribute("download");
