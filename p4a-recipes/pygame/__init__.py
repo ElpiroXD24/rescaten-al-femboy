@@ -14,8 +14,9 @@ class Pygame2Recipe(CompiledComponentsPythonRecipe):
     """
 
     # 2.5.2: compatible con Python 3.10/3.11 y trae los fuentes simd.
+    # Usamos sdist de PyPI (incluye .c generados por Cython).
     version = '2.5.2'
-    url = 'https://github.com/pygame/pygame/archive/{version}.tar.gz'
+    url = 'https://files.pythonhosted.org/packages/source/p/pygame/pygame-{version}.tar.gz'
 
     site_packages_name = 'pygame'
     name = 'pygame'
