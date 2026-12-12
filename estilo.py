@@ -9,6 +9,7 @@ import random
 
 import pygame
 import preferencias
+import configuracion
 
 _FUENTES = {}
 _RUTA_FUENTE = None
@@ -18,24 +19,33 @@ _RUTA_FUENTE_NEGRITA = None
 def _ruta_fuente(negrita=False):
     """Busca una fuente bonita del sistema y la reutiliza."""
     global _RUTA_FUENTE, _RUTA_FUENTE_NEGRITA
+    # En Android no hay fontconfig/fc-list (pygame.sysfont falla con PermissionError).
+    if getattr(configuracion, "ES_ANDROID", False):
+        return None
     if negrita:
         if _RUTA_FUENTE_NEGRITA is None:
-            _RUTA_FUENTE_NEGRITA = (
-                pygame.font.match_font("segoeui", bold=True)
-                or pygame.font.match_font("verdana", bold=True)
-                or pygame.font.match_font("tahoma", bold=True)
-                or pygame.font.match_font("arial", bold=True)
-                or pygame.font.get_default_font()
-            )
+            try:
+                _RUTA_FUENTE_NEGRITA = (
+                    pygame.font.match_font("segoeui", bold=True)
+                    or pygame.font.match_font("verdana", bold=True)
+                    or pygame.font.match_font("tahoma", bold=True)
+                    or pygame.font.match_font("arial", bold=True)
+                    or pygame.font.get_default_font()
+                )
+            except Exception:
+                _RUTA_FUENTE_NEGRITA = None
         return _RUTA_FUENTE_NEGRITA
     if _RUTA_FUENTE is None:
-        _RUTA_FUENTE = (
-            pygame.font.match_font("segoeui")
-            or pygame.font.match_font("verdana")
-            or pygame.font.match_font("tahoma")
-            or pygame.font.match_font("arial")
-            or pygame.font.get_default_font()
-        )
+        try:
+            _RUTA_FUENTE = (
+                pygame.font.match_font("segoeui")
+                or pygame.font.match_font("verdana")
+                or pygame.font.match_font("tahoma")
+                or pygame.font.match_font("arial")
+                or pygame.font.get_default_font()
+            )
+        except Exception:
+            _RUTA_FUENTE = None
     return _RUTA_FUENTE
 
 
@@ -43,10 +53,16 @@ def fuente(tamano, negrita=False):
     """Devuelve una fuente cacheada del sistema."""
     clave = (int(tamano), bool(negrita))
     if clave not in _FUENTES:
+        ruta = None
         try:
-            _FUENTES[clave] = pygame.font.Font(_ruta_fuente(negrita), int(tamano))
-        except OSError:
-            _FUENTES[clave] = pygame.font.SysFont(None, int(tamano), bold=negrita)
+            ruta = _ruta_fuente(negrita)
+        except Exception:
+            ruta = None
+        try:
+            _FUENTES[clave] = pygame.font.Font(ruta, int(tamano))
+        except Exception:
+            # Fallback seguro (no usa fc-list/sysfont).
+            _FUENTES[clave] = pygame.font.Font(None, int(tamano))
     return _FUENTES[clave]
 
 
