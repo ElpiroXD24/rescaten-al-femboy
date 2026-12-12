@@ -238,7 +238,10 @@ def cargar_img(nombre, escala):
     codigo use un fallback de dibujo por rectangulos coloreados.
     """
     try:
-        img = pygame.image.load(os.path.join(RUTA_IMAGENES, nombre)).convert_alpha()
+        ruta = rutas.ruta(RUTA_IMAGENES, nombre)
+        if not os.path.exists(ruta):
+            ruta = os.path.join(RUTA_IMAGENES, nombre)
+        img = pygame.image.load(ruta).convert_alpha()
         return pygame.transform.scale(img, escala)
-    except:
+    except Exception:
         return None

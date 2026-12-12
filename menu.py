@@ -16,9 +16,34 @@ import estilo
 import actualizador
 import version
 import android_touch
+import rutas
+import os
 
 # Cargar sonido de seleccion de opciones (respeta el volumen de efectos guardado)
-SONIDO_OPCION = preferencias.cargar_sonido("assets/audio/elegir_opción.mp3")
+# Cargar sonido de seleccion de opciones (respeta el volumen de efectos guardado)
+def _ruta_sonido_opcion():
+    candidatos = [
+        rutas.ruta("assets/audio/elegir_opci?n.mp3"),
+        rutas.ruta("assets/audio/elegir_opcion.mp3"),
+        rutas.ruta("assets/audio", "elegir_opci?n.mp3"),
+    ]
+    for c in candidatos:
+        try:
+            if os.path.exists(c):
+                return c
+        except Exception:
+            pass
+    # fallback: buscar por prefijo
+    try:
+        base = rutas.ruta("assets/audio")
+        for n in os.listdir(base):
+            if n.lower().startswith("elegir_opci"):
+                return os.path.join(base, n)
+    except Exception:
+        pass
+    return rutas.ruta("assets/audio/elegir_opci?n.mp3")
+
+SONIDO_OPCION = preferencias.cargar_sonido(_ruta_sonido_opcion())
 
 # Codigo secreto para desbloquear a la Vampira
 # En Android no hay teclado fisico, asi que la clase queda disponible.
@@ -37,9 +62,10 @@ def _cargar_fondo():
     for ruta in ["assets/images/fondo_menu.png", "assets/images/fondo_castillo.jpg", "assets/images/fondo1.jpg", "assets/images/fondo2.jpg", "assets/images/fondo3.jpg", "assets/images/fondo4.jpg"]:
         try:
             # Intenta cargar y escalar la imagen al tamano de la pantalla
-            img = pygame.image.load(ruta)
+            ruta_abs = rutas.ruta(ruta)
+            img = pygame.image.load(ruta_abs)
             return pygame.transform.scale(img, (ANCHO, ALTO))
-        except:
+        except Exception:
             continue  # Si falla, prueba la siguiente ruta
     return None
 
@@ -49,9 +75,10 @@ FONDO = _cargar_fondo()
 # Fondo para pantallas de game over / victoria
 FONDO_MULTI = None
 try:
-    img = pygame.image.load("assets/images/pantalla_multi.png")
+    ruta_pm = rutas.ruta("assets/images/pantalla_multi.png")
+    img = pygame.image.load(ruta_pm)
     FONDO_MULTI = pygame.transform.scale(img, (ANCHO, ALTO))
-except:
+except Exception:
     pass
 
 def _dibujar_fondo(pantalla):
@@ -102,10 +129,14 @@ def _imagen_escalada(ruta, ancho_max, alto_max):
     if clave in _CACHE_IMAGENES:
         return _CACHE_IMAGENES[clave]
     try:
-        img = pygame.image.load(ruta).convert_alpha()
-    except (pygame.error, FileNotFoundError):
-        _CACHE_IMAGENES[clave] = None
-        return None
+        ruta_abs = rutas.ruta(ruta)
+        img = pygame.image.load(ruta_abs).convert_alpha()
+    except Exception:
+        try:
+            img = pygame.image.load(ruta).convert_alpha()
+        except Exception:
+            _CACHE_IMAGENES[clave] = None
+            return None
     escala = min(ancho_max / img.get_width(), alto_max / img.get_height())
     salida = pygame.transform.smoothscale(
         img, (max(1, int(img.get_width() * escala)),
@@ -239,7 +270,7 @@ def menu_principal(pantalla, font):
         pygame.mixer.stop()
         pygame.mixer.music.stop()
         try:
-            pygame.mixer.music.load("assets/audio/menu.mp3")
+            pygame.mixer.music.load(rutas.ruta("assets/audio/menu.mp3"))
             preferencias.aplicar_volumenes()
             pygame.mixer.music.play(-1, fade_ms=1500)
         except pygame.error:
@@ -2691,7 +2722,7 @@ def rescate_cutscene(pantalla, font, jugador):
     # Cargar fondo de la cinematica
     fondo_rescate = None
     try:
-        img = pygame.image.load("assets/images/fondo_femboy.png")
+        img = pygame.image.load(rutas.ruta("assets/images/fondo_femboy.png"))
         fondo_rescate = pygame.transform.scale(img, (ANCHO, ALTO))
     except:
         pass
@@ -2699,7 +2730,7 @@ def rescate_cutscene(pantalla, font, jugador):
     thank_img = None
     # Cargar imagen del femboy
     try:
-        femboy_img = pygame.image.load("assets/images/femboy.png").convert_alpha()
+        femboy_img = pygame.image.load(rutas.ruta("assets/images/femboy.png")).convert_alpha()
         femboy_scale = min(140 / femboy_img.get_width(), 140 / femboy_img.get_height())
         femboy_img = pygame.transform.smoothscale(femboy_img,
             (int(femboy_img.get_width() * femboy_scale), int(femboy_img.get_height() * femboy_scale)))

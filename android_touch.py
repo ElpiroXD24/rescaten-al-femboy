@@ -138,17 +138,22 @@ class ControlesTactiles:
     # ENTRADA
     # ------------------------------------------------------------------
     def _a_logico(self, fx, fy):
-        """Convierte coordenadas normalizadas del dedo a 1280x720 logicos."""
+        """Convierte coordenadas normalizadas del dedo a 1280x720 logicos.
+
+        Mapeo directo proporcional. Es robusto en Android/SDL2 y evita
+        desplazamientos por letterbox/cutout en el calculo de ventana.
+        """
         try:
-            ww, wh = pygame.display.get_window_size()
+            x = float(fx) * ANCHO
+            y = float(fy) * ALTO
         except Exception:
-            ww, wh = ANCHO, ALTO
-        if not ww or not wh:
             return fx * ANCHO, fy * ALTO
-        escala = min(ww / float(ANCHO), wh / float(ALTO))
-        offx = (ww - ANCHO * escala) / 2.0
-        offy = (wh - ALTO * escala) / 2.0
-        return (fx * ww - offx) / escala, (fy * wh - offy) / escala
+        # Clamp suave por si el toque cae en barras de letterbox.
+        if x < -40: x = -40
+        if y < -40: y = -40
+        if x > ANCHO + 40: x = ANCHO + 40
+        if y > ALTO + 40: y = ALTO + 40
+        return x, y
 
     def _zona_control(self, pos):
         if _dentro(pos, _JOY_CENTRO, _JOY_RADIO + 50):
@@ -245,17 +250,46 @@ class ControlesTactiles:
         self._joy_vec = (dx / limite, dy / limite)
 
     def filtrar_eventos(self, eventos):
-        """Convierte eventos tactiles y evita que los botones simulen clics."""
+        """Convierte eventos tactiles y evita que los botones simulen clics.
+
+        En Android descartamos los MOUSE* sinteticos de SDL (pueden venir
+        desfasados en algunos dispositivos) y generamos clicks de mouse con
+        la posicion calculada desde FINGER* para menus/botones.
+        """
         if not self.activo:
             return eventos
         salida = []
         for evento in eventos:
             if evento.type in (_FINGER_DOWN, _FINGER_UP, _FINGER_MOTION):
+                try:
+                    dedo = getattr(evento, "finger", getattr(evento, "touch", 0))
+                except Exception:
+                    dedo = 0
+                pos = self._a_logico(evento.x, evento.y)
+                pos_i = (int(pos[0]), int(pos[1]))
+                era_control = (self._zona_control(pos) or dedo == self._joy_id
+                               or dedo in self._boton_por_dedo)
                 salida.extend(self._procesar_finger(evento))
+                # Para toques fuera de controles, generar mouse con posicion corregida.
+                if evento.type == _FINGER_DOWN:
+                    if not era_control:
+                        salida.append(pygame.event.Event(
+                            pygame.MOUSEBUTTONDOWN,
+                            {"pos": pos_i, "button": 1, "touch": True}))
+                elif evento.type == _FINGER_UP:
+                    if not era_control:
+                        salida.append(pygame.event.Event(
+                            pygame.MOUSEBUTTONUP,
+                            {"pos": pos_i, "button": 1, "touch": True}))
+                elif evento.type == _FINGER_MOTION:
+                    if not era_control and dedo != self._joy_id:
+                        salida.append(pygame.event.Event(
+                            pygame.MOUSEMOTION,
+                            {"pos": pos_i, "rel": (0, 0), "buttons": (1, 0, 0), "touch": True}))
                 continue
-            if evento.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP):
-                if self._zona_control(evento.pos):
-                    continue
+            # Descartar mouse sintetico en Android (usamos los FINGER* mapeados).
+            if evento.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP, pygame.MOUSEMOTION):
+                continue
             salida.append(evento)
         return salida
 

@@ -302,10 +302,25 @@ def cambiar_volumen(clave, valor):
 
 def cargar_sonido(ruta):
     """Crea un Sound con el volumen de efectos actual y lo registra."""
+    candidatos = [ruta]
     try:
-        sonido = pygame.mixer.Sound(ruta)
-    except (OSError, pygame.error):
-        return None
+        candidatos.append(rutas.ruta(ruta))
+    except Exception:
+        pass
+    sonido = None
+    for r in candidatos:
+        try:
+            if r and os.path.exists(str(r)):
+                sonido = pygame.mixer.Sound(str(r))
+                break
+        except (OSError, pygame.error):
+            continue
+    if sonido is None:
+        # ultimo intento: dejar que pygame resuelva
+        try:
+            sonido = pygame.mixer.Sound(ruta)
+        except (OSError, pygame.error):
+            return None
     sonido.set_volume(volumen("efectos"))
     if sonido not in _SONIDOS:
         _SONIDOS.append(sonido)

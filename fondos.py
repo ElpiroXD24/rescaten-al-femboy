@@ -12,6 +12,8 @@ import pygame
 from configuracion import (ANCHO, ALTO, MUNDO_ANCHO, MUNDO_ALTO,
                            FONDO_PARALLAX)
 from pathlib import Path
+import os
+import rutas
 
 RUTA_IMAGENES = Path("assets") / "images"
 
@@ -85,7 +87,10 @@ class FondoOleada:
 
         # Solo se conserva el fondo actual para no disparar la memoria.
         if archivo != self._archivo or self.surface is None:
-            img = self._cargar_imagen(RUTA_IMAGENES / archivo)
+            ruta_img = rutas.ruta("assets", "images", archivo)
+            if not os.path.exists(ruta_img):
+                ruta_img = str(RUTA_IMAGENES / archivo)
+            img = self._cargar_imagen(ruta_img)
             if img is None:
                 img = pygame.Surface((MUNDO_ANCHO, MUNDO_ALTO)).convert()
                 img.fill((20, 20, 30))

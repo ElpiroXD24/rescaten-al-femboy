@@ -71,10 +71,19 @@ font_g = estilo.fuente(48)     # Fuente grande para menus
 RUTA_MUSICA_MENU = "assets/audio/menu.mp3"
 RUTA_MUSICA_COMBATE = "assets/audio/combate.mp3"
 
+def _ruta_musica(ruta):
+    try:
+        r = rutas.ruta(ruta)
+        if os.path.exists(r):
+            return r
+    except Exception:
+        pass
+    return ruta
+
 def musica_menu():
     """Inicia o cambia a la musica del menu en loop con fundido de entrada."""
     try:
-        pygame.mixer.music.load(RUTA_MUSICA_MENU)
+        pygame.mixer.music.load(_ruta_musica(RUTA_MUSICA_MENU))
         preferencias.aplicar_volumenes()
         pygame.mixer.music.play(-1, fade_ms=1500)
     except pygame.error:
@@ -84,7 +93,7 @@ def musica_combate():
     """Inicia la musica de combate con fundido de entrada."""
     try:
         pygame.mixer.music.stop()
-        pygame.mixer.music.load(RUTA_MUSICA_COMBATE)
+        pygame.mixer.music.load(_ruta_musica(RUTA_MUSICA_COMBATE))
         preferencias.aplicar_volumenes()
         pygame.mixer.music.play(-1, fade_ms=1500)
     except pygame.error:
